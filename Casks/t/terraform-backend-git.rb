@@ -3,7 +3,7 @@ cask "terraform-backend-git" do
 
   version "0.1.12"
   sha256 arm:   "c91880b5786242fc8f721ecdc5b523f80af2ca2e165555337452e223f8d24997",
-         intel: "93206112b44c10646d7652e2071716ab0dc1b8c34c986d9af1a9f0934a1d5af8"
+         intel: "93206112b44c10646d7652e2071716ab0dc1b8c34c986d9af1a9f0934a1d5af8" # editorconfig-checker-disable-line
 
   url "https://github.com/plumber-cd/terraform-backend-git/releases/download/v#{version}/terraform-backend-git-darwin-#{arch}"
   name "Terraform Backend Git"
@@ -16,7 +16,7 @@ cask "terraform-backend-git" do
   end
 
   binary "terraform-backend-git-darwin-#{arch}",
-         target: "terraform-backend-git"
+         target: "terraform-backend-git" # editorconfig-checker-disable-line
 
   postflight_steps do
     on_macos do
