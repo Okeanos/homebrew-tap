@@ -18,16 +18,6 @@ cask "xld" do
   depends_on :macos
 
   app "XLD.app"
-  # shim script (https://github.com/Homebrew/homebrew-cask/issues/18809)
-  shimscript = "#{staged_path}/xld.wrapper.sh"
-  binary shimscript, target: "xld"
-
-  preflight_steps do
-    write_file "{{shimscript}}", <<~EOS
-      #!/bin/sh
-      exec '{{appdir}}/XLD.app/Contents/MacOS/XLD' "--cmdline" "$@"
-    EOS
-  end
 
   postflight_steps do
     on_macos do
