@@ -35,7 +35,7 @@ class Blesh < Formula
   def caveats
     <<~EOS
       The ble.sh script is installed as
-        #{opt_pkgshare/"ble.sh"}
+        #{opt_pkgshare}/"ble.sh"
     EOS
   end
 
