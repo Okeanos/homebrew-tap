@@ -12,8 +12,6 @@ class Maven < Formula
     regex(/href=.*?apache-maven[._-]v?(\d+(?:\.\d+)+)-bin\.t/i)
   end
 
-  depends_on "openjdk" => :recommended
-
   conflicts_with "mvnvm", because: "both install `mvn` executables"
 
   allow_network_access! :test
