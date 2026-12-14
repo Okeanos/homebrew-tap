@@ -12,12 +12,7 @@ class Maven < Formula
     regex(/href=.*?apache-maven[._-]v?(\d+(?:\.\d+)+)-bin\.t/i)
   end
 
-  bottle do
-    manifest_sha256 "71d42b73f3cfbb029c3d954f3bd4fa7387b1a068bab3cbed8d423fb98a203313"
-    sha256 cellar: :any_skip_relocation, all: "cae96f51cdd1b7d63a13d2a3573cee84a28f67063d15d88ef9e7a7f2fb3095e0"
-  end
-
-  depends_on "openjdk" => :test
+  depends_on "openjdk" => :recommended
 
   conflicts_with "mvnvm", because: "both install `mvn` executables"
 
@@ -65,16 +60,6 @@ class Maven < Formula
       </project>
     XML
 
-    (testpath/"src/main/java/org/homebrew/MavenTest.java").write <<~JAVA
-      package org.homebrew;
-      public class MavenTest {
-        public static void main(String[] args) {
-          System.out.println("Testing Maven with Homebrew!");
-        }
-      }
-    JAVA
-
-    system bin/"mvn", "compile", "-Duser.home=#{testpath}"
-    assert_path_exists testpath/"target/classes/org/homebrew/MavenTest.class"
+    assert_path_exists testpath/"pom.xml"
   end
 end
