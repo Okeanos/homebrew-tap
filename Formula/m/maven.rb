@@ -17,7 +17,7 @@ class Maven < Formula
     sha256 cellar: :any_skip_relocation, all: "cae96f51cdd1b7d63a13d2a3573cee84a28f67063d15d88ef9e7a7f2fb3095e0"
   end
 
-  depends_on test: "openjdk"
+  depends_on "openjdk" => :test
 
   conflicts_with "mvnvm", because: "both install `mvn` executables"
 
