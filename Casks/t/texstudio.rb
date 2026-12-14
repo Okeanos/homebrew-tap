@@ -1,0 +1,29 @@
+cask "texstudio" do
+  arch arm: "-m1"
+
+  version "4.9.10"
+  sha256 arm:   "9a780ba055b0e2296aa1ca45dd4e733bdd5ae4b28c7c000623777a2af9037a03",
+         intel: "9449bad280c5ba45c81f3f0dbef330b00eb20b1e92dad00fd1ef29f36e2fdc1c"
+
+  url "https://github.com/texstudio-org/texstudio/releases/download/#{version}/texstudio-#{version}-osx#{arch}.zip",
+      verified: "github.com/texstudio-org/texstudio/"
+  name "TeXstudio"
+  desc "LaTeX editor"
+  homepage "https://texstudio.org/"
+
+  depends_on macos: :ventura
+
+  app "texstudio-#{version}-osx#{arch}.app", target: "TeXstudio.app"
+
+  postflight_steps do
+    on_macos do
+      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/TeXstudio.app"]
+    end
+  end
+
+  zap trash: [
+    "~/Library/Application Support/com.apple.sharedfilelist/com.apple.LSSharedFileList.ApplicationRecentDocuments/texstudio.sfl*",
+    "~/Library/Preferences/texstudio.plist",
+    "~/Library/Saved Application State/texstudio.savedState",
+  ]
+end
