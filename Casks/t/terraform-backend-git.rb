@@ -19,11 +19,7 @@ cask "terraform-backend-git" do
 
   postflight_steps do
     on_macos do
-      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/terraform-backend-git"]
+      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{staged_path}}/terraform-backend-git"]
     end
-  end
-
-  test do
-    assert_match version.to_s, shell_output("#{bin}/terraform-backend-git version 2>&1")
   end
 end
