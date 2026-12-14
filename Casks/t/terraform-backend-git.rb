@@ -15,12 +15,11 @@ cask "terraform-backend-git" do
     strategy :github_latest
   end
 
-  binary "terraform-backend-git-darwin-#{arch}",
-         target: "terraform-backend-git" # editorconfig-checker-disable-line
+  binary "terraform-backend-git-darwin-#{arch}", target: "terraform-backend-git"
 
   postflight_steps do
     on_macos do
-      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{bin}}/terraform-backend-git"]
+      run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{appdir}}/terraform-backend-git"]
     end
   end
 

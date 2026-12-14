@@ -2,8 +2,7 @@ cask "xld" do
   version "20261212"
   sha256 "01bc30e6716821d49a6d04a6e82860f9150e46345d57232e4f117126dd2751e7"
 
-  url "https://downloads.sourceforge.net/xld/xld-#{version}.dmg",
-      verified: "sourceforge.net/xld/"
+  url "https://downloads.sourceforge.net/xld/xld-#{version}.dmg"
   name "X Lossless Decoder"
   name "XLD"
   desc "Lossless audio decoder"
