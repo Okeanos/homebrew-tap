@@ -1,0 +1,107 @@
+# yaml-language-server:$schema=https://json.schemastore.org/github-workflow.json
+# https://docs.github.com/en/actions/writing-workflows
+name: Homebrew Verify
+
+# yamllint disable-line rule:truthy
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '0 2 1 * *' # Run on the first day of every month at 02:00 UTC
+  workflow_dispatch:
+    inputs:
+      debug:
+        description: Run with debug output
+        default: false
+        type: boolean
+
+# https://docs.github.com/en/actions/security-for-github-actions/security-guides/automatic-token-authentication#permissions-for-the-github_token
+permissions:
+  contents: read
+
+# Cancel duplicate runs for this workflow if they happen for the same commit
+# Thus should help with duplicate runs caused by PRs, e.g. because of Renovate
+# See https://github.com/orgs/community/discussions/181292 for limitations
+# See https://github.com/orgs/community/discussions/57827 for workarounds for PR/Branch-Push duplication workarounds with external PRs
+concurrency:
+  group: ${{ github.workflow }}-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  is-valid-run:
+    runs-on: ubuntu-slim
+    outputs:
+      check: ${{ steps.check-result.outputs.output }}
+    steps:
+      - name: Check for duplicate runs
+        id: check-result
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_NAME: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_NAME: ${{ github.event.pull_request.base.repo.full_name }}
+          PR_ACTION: ${{ github.event.pull_request.action }}
+        run: |
+          # assume this is a duplicate run
+          result=false
+          # run if not a pull-request
+          if [[ "${EVENT_NAME}" != 'pull_request' ]]; then
+            result=true
+          elif [[ "${EVENT_NAME}" == 'pull_request' ]]; then
+            # run if this PR was triggered from an external repo
+            if [[ "${HEAD_NAME}" != "${BASE_NAME}" ]]; then
+              result=true
+            # run if this is a PR and marked as:
+            elif [[ "${PR_ACTION}" == "ready_for_review" ]] || \
+                  [[ "${PR_ACTION}" =~ ^(un)?labeled$ ]] || \
+                  [[ "${PR_ACTION}" == "reopened" ]]; \
+            then
+              result=true
+            fi
+          fi
+          echo "output=${result}" >> "$GITHUB_OUTPUT"
+      - name: Test result
+        run: |
+          echo "result: '${{ steps.check-result.outputs.output }}'"
+
+  homebrew:
+    needs: is-valid-run
+    if: ${{ needs.is-valid-run.outputs.check == 'true' }}
+    runs-on: ubuntu-slim
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+        id: setup-homebrew
+        name: Set up Homebrew
+        with:
+          brew-gh-api-token: ${{ github.token }}
+      - name: Trust current tap
+        env:
+          TAP_NAME: ${{ steps.setup-homebrew.outputs.tap-name }}
+        run: brew trust "${TAP_NAME}"
+      - name: Cache Homebrew Bundler RubyGems
+        id: cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.setup-homebrew.outputs.gems-path }}
+          key: ${{ runner.os }}-rubygems-${{ steps.setup-homebrew.outputs.gems-hash }}
+          restore-keys: ${{ runner.os }}-rubygems-
+      - name: Install Homebrew Bundler RubyGems
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: brew install-bundler-gems --groups=audit,ast,style
+      - name: Verify Style
+        working-directory: ${{ steps.setup-homebrew.outputs.repository-path }}
+        env:
+          TAP_NAME: ${{ steps.setup-homebrew.outputs.tap-name }}
+        run: |
+          brew style "${TAP_NAME}"
+      - name: Audit Formulae and Casks
+        env:
+          TAP_NAME: ${{ steps.setup-homebrew.outputs.tap-name }}
+          DEBUG: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}
+        run: |
+          args=(--strict --tap="${TAP_NAME}" --skip-style)
+          if [[ "${DEBUG}" == 'true' ]]; then
+            args+=(--debug)
+          fi
+          brew audit "${args[@]}"
