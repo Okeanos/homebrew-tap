@@ -10,7 +10,7 @@ cask "prek" do
 
   url "https://github.com/j178/prek/releases/download/v#{version}/prek-#{arch}-#{os}.tar.gz"
   name "prek"
-  desc "A fast Git hook manager written in Rust, designed as a drop-in alternative to pre-commit, reimagined."
+  desc "A fast Git hook manager designed as a drop-in alternative to pre-commit"
   homepage "https://github.com/j178/prek"
 
   livecheck do
@@ -18,7 +18,7 @@ cask "prek" do
     strategy :github_latest
   end
 
-  binary "prek", target: "prek"
+  binary "prek-#{arch}-#{os}/prek", target: "prek"
 
   postflight_steps do
     on_macos do
