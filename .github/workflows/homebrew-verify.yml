@@ -70,7 +70,7 @@ jobs:
     env:
       HOMEBREW_NO_AUTO_UPDATE: 1
     steps:
-      - uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660 # 2026.12.07.1
+      - uses: Homebrew/actions/setup-homebrew@2026.12.07.1
         id: setup-homebrew
         name: Set up Homebrew
         with:
@@ -81,7 +81,7 @@ jobs:
         run: brew trust "${TAP_NAME}"
       - name: Cache Homebrew Bundler RubyGems
         id: cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: ${{ steps.setup-homebrew.outputs.gems-path }}
           key: ${{ runner.os }}-rubygems-${{ steps.setup-homebrew.outputs.gems-hash }}
