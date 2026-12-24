@@ -10,7 +10,7 @@ cask "prek" do
 
   url "https://github.com/j178/prek/releases/download/v#{version}/prek-#{arch}-#{os}.tar.gz"
   name "prek"
-  desc "Prek is a fast Git hook manager designed as a drop-in alternative to pre-commit"
+  desc "pre-commit (fast Git hook manager) drop-in alternative written in Rust"
   homepage "https://github.com/j178/prek"
 
   livecheck do
