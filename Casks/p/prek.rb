@@ -18,7 +18,7 @@ cask "prek" do
     strategy :github_latest
   end
 
-  binary "prek-#{os}-#{arch}", target: "prek"
+  binary "prek", target: "prek"
 
   postflight_steps do
     on_macos do
