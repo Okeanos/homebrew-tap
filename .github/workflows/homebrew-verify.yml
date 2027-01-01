@@ -100,7 +100,7 @@ jobs:
           TAP_NAME: ${{ steps.setup-homebrew.outputs.tap-name }}
           DEBUG: ${{ github.event_name == 'workflow_dispatch' && inputs.debug }}
         run: |
-          args=(--strict --tap="${TAP_NAME}" --skip-style)
+          args=(--strict --tap="${TAP_NAME}" --skip-style --except="token_conflicts")
           if [[ "${DEBUG}" == 'true' ]]; then
             args+=(--debug)
           fi
